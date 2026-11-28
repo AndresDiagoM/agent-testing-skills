@@ -1,0 +1,30 @@
+<--- Last few GCs --->
+
+[13232:000001CCC9572000]   244731 ms: Scavenge (interleaved) 4076.0 (4100.3) -> 4074.3 (4120.3) MB, pooled: 0 MB, 18.25 / 0.00 ms  (average mu = 0.639, current mu = 0.562) allocation failure; 
+[13232:000001CCC9572000]   246339 ms: Mark-Compact (reduce) 4088.2 (4120.3) -> 4080.8 (4099.4) MB, pooled: 0 MB, 133.87 / 0.00 ms  (+ 1163.7 ms in 216 steps since start of marking, biggest step 25.1 ms, walltime since start of marking 1492 ms) (average mu
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ ❯ commitPassiveMountOnFiber ../../node_modules/.pnpm/react-dom@19.3.1_react@19.3.1/node_modules/react-dom/cjs/react-dom-client.development.js:16898:11
+
+This error originated in "src/example.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Worker vmForks emitted error.
+ ❯ EventEmitter.onTaskError ../../node_modules/.pnpm/vitest@4.1.12_@types+node@2_2d69252eaefa1db3bb234403eed3920b/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3526:21
+ ❯ EventEmitter.emit node:events:508:28
+ ❯ ChildProcess.emitUnexpectedExit ../../node_modules/.pnpm/vitest@4.1.12_@types+node@2_2d69252eaefa1db3bb234403eed3920b/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3092:22
+ ❯ ChildProcess.emit node:events:508:28
+ ❯ ChildProcess._handle.onexit node:internal/child_process:294:12
+
+Caused by: Error: Worker exited unexpectedly
+ ❯ ChildProcess.emitUnexpectedExit ../../node_modules/.pnpm/vitest@4.1.12_@types+node@2_2d69252eaefa1db3bb234403eed3920b/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3090:33
+ ❯ ChildProcess.emit node:events:508:28
+
+
+ Test Files  5 failed | 220 passed (229)
+      Tests  10 failed | 3129 passed (3151)
+     Errors  32 errors
+   Start at  14:43:55
+   Duration  310.62s (transform 20.82s, setup 953ms, import 287.26s, tests 856.94s, environment 29.97s)
+

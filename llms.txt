@@ -1,14 +1,16 @@
 # Agent skills for honest, fast testing
 
-> Agent Skills (SKILL.md format, agentskills.io) for Claude Code, Codex, opencode, Antigravity and Cursor. test-gate makes agents run and supervise JS/TS quality gates (lint, typecheck, unit, DB, build, Playwright/Cypress e2e) once, with time caps, login-once auth, signal-based waits, no weakened flaky tests, and a machine-readable evidence file. pgtap-rls writes and runs pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions, including silent UPDATE/DELETE denials and a mutation check that proves a test can fail.
+> Agent Skills (SKILL.md format, agentskills.io) for Claude Code, Codex, opencode, Antigravity and Cursor. test-gate makes agents run and supervise JS/TS quality gates (lint, typecheck, unit, DB, build, Playwright/Cypress e2e) once, with time caps, login-once auth, signal-based waits, no weakened flaky tests, and a machine-readable evidence file. pgtap-rls writes and runs pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions, including silent UPDATE/DELETE denials and a mutation check that proves a test can fail. vitest-speed makes a Vitest suite cheaper without losing coverage: it measures, diagnoses what each heavy file's time is made of (import and environment, waiting on timers, or DOM work), applies one lever (shorter waits, mixed vmForks/forks pools, rules moved out of render tests) and keeps it only if a controlled experiment with the same test count says so.
 
-Problems covered: agents re-running or batching test suites with sleeps; e2e tests logging in through the UI and hitting auth rate limits; "fixing" flaky tests with retries, test.fixme, skip, broader locators or longer timeouts; networkidle/waitForTimeout instead of hydration signals; unsupervised subagents running tests for an hour; "tests pass" claims with no evidence; Playwright on Windows stalling with several bundled Chromium; stale servers and builds; missing pgTAP/RLS coverage for anon, owner, other user and service_role; security definer search_path and grants.
+Problems covered: agents re-running or batching test suites with sleeps; e2e tests logging in through the UI and hitting auth rate limits; "fixing" flaky tests with retries, test.fixme, skip, broader locators or longer timeouts; networkidle/waitForTimeout instead of hydration signals; unsupervised subagents running tests for an hour; "tests pass" claims with no evidence; Playwright on Windows stalling with several bundled Chromium; stale servers and builds; missing pgTAP/RLS coverage for anon, owner, other user and service_role; security definer search_path and grants; "make the Vitest tests faster" answered with isolate: false, longer timeouts or deleted tests; debounce and fixed-pause waits in test files; vmForks pool changes that silently drop tests when workers run out of memory.
 
 ## Skills
 - [test-gate SKILL.md](plugins/test-gate/skills/test-gate/SKILL.md): rules and routing for running and supervising quality gates
 - [test-gate README](plugins/test-gate/README.md): problems solved, install, FAQ
 - [pgtap-rls SKILL.md](plugins/pgtap-rls/skills/pgtap-rls/SKILL.md): rules and routing for pgTAP RLS tests
 - [pgtap-rls README](plugins/pgtap-rls/README.md): problems solved, install, FAQ
+- [vitest-speed SKILL.md](plugins/vitest-speed/skills/vitest-speed/SKILL.md): rules and a table from what a file's time is made of to a lever
+- [vitest-speed README](plugins/vitest-speed/README.md): problems solved, install, FAQ
 
 ## Background
 - [Why these skills](docs/why.md): how they relate to existing testing skills and guides, with sources and commits as of 2026-11-12

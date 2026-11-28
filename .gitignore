@@ -5,3 +5,5 @@ node_modules/
 specs/
 prompt-*.md
 .eval-work/
+# Raw output of experiments (logs and result JSON with project paths): never ships in a plugin
+**/bench-results/

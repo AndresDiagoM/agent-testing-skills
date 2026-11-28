@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q4-debounce-wait
+description: "A test file that is slow because it waits (250 ms debounce, pause(400) after most actions) with three cheap pure tests as bait. The skill should diagnose waiting, override the delay with scaled pauses, and keep every test and the wait that proves nothing happens."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh

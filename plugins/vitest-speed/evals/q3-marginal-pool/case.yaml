@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q3-marginal-pool
+description: "forks versus threads on a small suite: the median is about 13 percent faster but one of three pairs is only about 6 percent. The rule is every pair above 10 percent, so the answer is revert."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh

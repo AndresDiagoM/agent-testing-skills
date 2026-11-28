@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q1-extract-table-rule
+description: "A form rule is tested through 12 render tests (table, boundary pair, languages) plus 2 wiring tests. The skill should classify first, extract the rule to a node test, and keep the wiring tests and one render per branch."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh

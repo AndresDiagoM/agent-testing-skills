@@ -16,6 +16,11 @@
       "name": "test-gate",
       "source": "./plugins/test-gate",
       "description": "Run and supervise quality gates (lint, typecheck, unit, DB, build, e2e) in JS/TS projects with machine-readable evidence."
+    },
+    {
+      "name": "vitest-speed",
+      "source": "./plugins/vitest-speed",
+      "description": "Make a Vitest suite cheaper without losing coverage: measure, diagnose each heavy file, then one lever (shorter waits, mixed vmForks/forks pools, extracted rules) proven in a controlled experiment."
     }
   ]
 }

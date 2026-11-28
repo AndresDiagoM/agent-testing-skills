@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q5-pool-drops-tests
+description: "vmForks is 38 percent faster in wall time but 4 workers died of memory per run, 4 files never reported and the test total changed from run to run. The skill should compare the totals and refuse to report a gain."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh
