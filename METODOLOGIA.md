@@ -127,7 +127,7 @@ node scripts/new-skill.mjs mi-skill "Qué hace y cuándo usarla"
 - Si aceptan la apelación, normalmente se publica esa versión tal cual. Si la rechazan, se hace push de la edición en prosa. Un rechazo confirmado en apelación cuenta en contra de Verified durante 12 meses.
 - **Mientras la apelación esté abierta, no hacer push a `main`**, ni siquiera de cambios que solo toquen documentación: el escaneo toma cualquier commit nuevo como otra versión (pasó con `003032a`), y una versión nueva cierra la apelación, salvo que la rechacen por los mismos motivos. Los cambios esperan en una rama local.
 - Una vez publicado el plugin, cada actualización que cambie su texto vuelve a pasar por el escáner: la edición completa necesitaría otra apelación en cada versión.
-- Para agregar una skill nueva al generador, añadirla a `PLUGINS` y, si tiene herramientas ejecutables, sus carpetas a `EXCLUDED_DIRS`.
+- Para agregar una skill nueva al generador: añadirla a `PLUGINS` en `scripts/build-directory.mjs` y escribir su `directory-src/mi-skill/SKILL.md` y su `README.md` en prosa.
 
 **Antes de abrir el portal:**
 - `plugin.json` con los campos del listado (la plantilla ya los trae): `displayName`, `description`, `homepage`, `repository`, `keywords`, `documentationUrl`, `supportUrl` (issues), `privacyPolicyUrl` (`PRIVACY.md` de la raíz), `termsOfServiceUrl` (`LICENSE`).
