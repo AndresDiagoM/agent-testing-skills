@@ -1,36 +1,28 @@
 #!/usr/bin/env node
 // Builds the Anthropic directory edition of each plugin: directory/<name>/.
 //
-// Why: the plugin directory accepts from non-Verified organizations only Markdown, text, JSON, YAML and
-// PNG/JPEG/GIF/WebP/ICO files, none starting with "#!". The full plugins in plugins/<name>/ ship runnable
-// scripts (.mjs), code templates (.ts, .tsx, .sql) and eval fixtures, so the directory refuses them.
-//
-// The directory edition keeps SKILL.md, the references and the JSON/Markdown assets. Code templates (files the
-// agent copies into the user's repo and adapts) become Markdown references with the code in a fenced block.
-// Runnable tools (scripts/, the kit installer, hooks) are left out: the SKILL.md note points to the full
-// edition on GitHub and tells the agent never to fetch and run them without the user's OK.
+// Why: the plugin directory refuses, for publishers that are not Verified organizations,
+//  - any file that is not Markdown, text, JSON, YAML or a PNG/JPEG/GIF/WebP/ICO image (2026-11-12), and
+//  - any text with commands (2026-12): install steps, shell and download commands, package manager names,
+//    variables such as $TOKEN, names of settings, credentials or agent-instruction files, hook names, CLI
+//    options, character codes and code that looks like a web address. The check matches words.
+// Both test-gate and pgtap-rls are about running test suites, so their full SKILL.md and references are full
+// of commands. The directory edition is therefore a hand-written prose edition kept in directory-src/<name>/
+// (SKILL.md + README.md), plus the manifest and icon of plugins/<name>. The full edition stays in plugins/.
 //
 // Usage:
 //   node scripts/build-directory.mjs            # rebuild directory/<name>/ for every plugin
-//   node scripts/build-directory.mjs --check    # fail if directory/ is stale or holds a refused file
+//   node scripts/build-directory.mjs --check    # fail if directory/ is stale or holds text the directory refuses
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const REPO_URL = 'https://github.com/AndresDiagoM/agent-testing-skills';
 const PLUGINS = ['test-gate', 'pgtap-rls'];
 
 const ALLOWED_EXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
-// Code templates: converted to <file>.md. Key = extension, value = fence language.
-const TEMPLATE_LANG = { '.ts': 'ts', '.tsx': 'tsx', '.sql': 'sql', '.tmpl': 'ts' };
-// Paths (relative to the skill folder) that hold runnable tools, never shipped in the directory edition.
-const EXCLUDED_DIRS = ['scripts', 'assets/kit/scripts', 'assets/kit/hooks'];
-const EXCLUDED_FILES = ['assets/kit/install.mjs', 'assets/kit/e2e-changed.map.json'];
-// Plugin-level files copied as they are (anything else at plugin level is left out: evals, CHECKLIST, scripts).
-const PLUGIN_FILES = ['.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'CHANGELOG.md'];
 
 const posix = (p) => p.split(path.sep).join('/');
 // Same output on Windows checkouts (CRLF) and on a fresh clone (LF).
@@ -46,138 +38,56 @@ function walk(dir, base = dir) {
   return out.sort();
 }
 
-function isExcluded(rel) {
-  return EXCLUDED_FILES.includes(rel) || EXCLUDED_DIRS.some((d) => rel === d || rel.startsWith(d + '/'));
-}
-
-function fenceFor(code) {
-  let fence = '```';
-  while (code.includes(fence)) fence += '`';
-  return fence;
-}
-
-function templateToMarkdown(rel, code) {
-  const name = path.posix.basename(rel);
-  const saveAs = name.endsWith('.tmpl') ? name.slice(0, -'.tmpl'.length) : name;
-  const lang = TEMPLATE_LANG[path.posix.extname(rel)];
-  const fence = fenceFor(code);
-  return [
-    `# Template: \`${saveAs}\``,
-    '',
-    `Code template shipped as Markdown in the directory edition (full edition: \`${rel}\`).`,
-    `Copy the code below into the user's repository as \`${saveAs}\` and adapt it as the references say.`,
-    'The plugin never runs it.',
-    '',
-    fence + lang,
-    code.replace(/\s+$/, ''),
-    fence,
-    '',
-  ].join('\n');
-}
-
-function directoryNote(name, dropped, converted) {
-  const lines = [
-    '> **Directory edition.** This copy of the skill comes from the Anthropic plugin directory, which accepts only',
-    '> Markdown, text, JSON, YAML and images from this publisher. So:',
-  ];
-  if (converted.length) {
-    lines.push(`> - Code templates are shipped as Markdown: \`<file>.md\` holds the code of \`<file>\` (for example \`${converted[0]}.md\`).`);
-  }
-  if (dropped.length) {
-    lines.push(
-      `> - The optional scripts, and the files only they read, are not included: ${dropped.map((d) => `\`${d}\``).join(', ')}.`,
-      `>   They are in the full edition at ${REPO_URL}/tree/main/plugins/${name}`,
-      `>   (Claude Code: \`/plugin marketplace add AndresDiagoM/agent-testing-skills\`, then \`/plugin install ${name}@agent-testing-skills\`).`,
-      '>   When a reference names one of them, do the step by hand or tell the user it needs the full edition.',
-      '>   Never download and run them without the user\'s explicit OK.',
-    );
-  }
-  return lines.join('\n') + '\n';
-}
-
-function relinkReadme(text, name, outDir) {
-  // Relative links that do not resolve inside directory/<name>/ point to the full edition on GitHub.
-  return text.replace(/\]\((?!https?:|#|mailto:)([^)\s]+)\)/g, (m, target) => {
-    const [file, anchor = ''] = target.split('#');
-    if (!file.startsWith('..') && existsSync(path.join(outDir, file))) return m;
-    const abs = posix(path.posix.normalize(`plugins/${name}/${file}`)).replace(/\/$/, '');
-    const kind = existsSync(path.join(ROOT, abs)) && statSync(path.join(ROOT, abs)).isDirectory() ? 'tree' : 'blob';
-    return `](${REPO_URL}/${kind}/main/${abs}${anchor ? '#' + anchor : ''})`;
-  });
-}
-
 function buildPlugin(name, outRoot) {
   const src = path.join(ROOT, 'plugins', name);
+  const lite = path.join(ROOT, 'directory-src', name);
   const out = path.join(outRoot, name);
-  const skillSrc = path.join(src, 'skills', name);
   const write = (rel, data) => {
     const file = path.join(out, rel);
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, data);
   };
-
-  for (const rel of PLUGIN_FILES) {
-    if (existsSync(path.join(src, rel))) write(rel, readFileSync(path.join(src, rel)));
-  }
-
-  const files = walk(skillSrc);
-  const converted = [];
-  const dropped = new Set();
-  const kept = [];
-  for (const rel of files) {
-    const ext = path.posix.extname(rel);
-    if (isExcluded(rel)) {
-      const top = EXCLUDED_DIRS.find((d) => rel.startsWith(d + '/'));
-      dropped.add(top ? top + '/' : rel);
-      continue;
-    }
-    if (TEMPLATE_LANG[ext]) {
-      converted.push(rel);
-      continue;
-    }
-    if (ALLOWED_EXT.has(ext)) kept.push(rel);
-    else dropped.add(rel);
-  }
-
-  const renames = converted.map((rel) => [rel, rel + '.md']).sort((a, b) => b[0].length - a[0].length);
-  const rewrite = (text) => {
-    for (const [from, to] of renames) {
-      text = text.replace(new RegExp(from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\.md)', 'g'), to);
-    }
-    return text;
-  };
-
-  for (const rel of kept) {
-    const buf = readFileSync(path.join(skillSrc, rel));
-    if (IMAGE_EXT.has(path.posix.extname(rel))) {
-      write(`skills/${name}/${rel}`, buf);
-      continue;
-    }
-    let text = lf(buf.toString('utf8'));
-    if (rel.endsWith('.md')) text = rewrite(text);
-    if (rel === 'SKILL.md') {
-      const end = text.indexOf('\n---', 4);
-      const cut = text.indexOf('\n', end + 1) + 1;
-      text = text.slice(0, cut) + '\n' + directoryNote(name, [...dropped], converted) + text.slice(cut);
-    }
-    write(`skills/${name}/${rel}`, text);
-  }
-  for (const rel of converted) {
-    write(`skills/${name}/${rel}.md`, templateToMarkdown(rel, lf(readFileSync(path.join(skillSrc, rel), 'utf8'))));
-  }
-
-  const readme = lf(readFileSync(path.join(src, 'README.md'), 'utf8'));
-  const banner = [
-    `> **Directory edition** of \`${name}\`, built by \`scripts/build-directory.mjs\` from [\`plugins/${name}\`](${REPO_URL}/tree/main/plugins/${name}).`,
-    '> Same skill and references; code templates ship as Markdown, and the optional runnable scripts are only in the full edition.',
-    '',
-  ].join('\n');
-  const firstBreak = readme.indexOf('\n\n');
-  write('README.md', relinkReadme(readme.slice(0, firstBreak + 2) + banner + '\n' + readme.slice(firstBreak + 2), name, out));
+  write('.claude-plugin/plugin.json', lf(readFileSync(path.join(src, '.claude-plugin/plugin.json'), 'utf8')));
+  const icon = path.join(src, '.claude-plugin/icon.png');
+  if (existsSync(icon)) write('.claude-plugin/icon.png', readFileSync(icon));
+  write('README.md', lf(readFileSync(path.join(lite, 'README.md'), 'utf8')));
+  write(`skills/${name}/SKILL.md`, lf(readFileSync(path.join(lite, 'SKILL.md'), 'utf8')));
   return out;
 }
 
-// Mirrors the directory's file rules for non-Verified publishers.
+// Words the directory's automatic check refuses (approximation of what it reported on 2026-12-09).
+const TEXT_RULES = [
+  [/\b(npm|npx|pnpm|pnpx|yarn|bunx?|pip3?|pipx|uvx?|brew|apt(-get)?|winget|choco|scoop|cargo|gem)\b/i, 'package manager name'],
+  [/\binstall\w*/i, 'install step'],
+  [/\b(curl|wget|sudo|bash|zsh|pwsh|powershell|chmod|chown|docker|psql|iex|invoke-webrequest)\b/i, 'shell command'],
+  [/\bgit\s+(clone|push|pull|checkout|commit|reset|fetch)\b/i, 'shell command'],
+  [/\bnode\s+\S+\.(m?js|cjs|ts)\b/i, 'shell command'],
+  [/\$[A-Za-z_{(]|%[A-Z_]{2,}%/, 'variable'],
+  [/(^|\s)--[a-z]/i, 'command option'],
+  [/\b(CLAUDE|AGENTS|GEMINI|OVERRIDES)\.md\b|\.cursorrules|\.claude\//i, 'agent instructions file'],
+  [/\.mcp\.json|settings(\.local)?\.json|(^|[\s`'"(])\.env\b|\.npmrc|credentials\.json|hosts\.yml|id_rsa/i, 'settings or credentials file'],
+  [/\b(SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|PreCompact|SubagentStop|Stop hook)\b/, 'hook name'],
+  [/allowedTools|allowed-tools|user_config/i, 'Claude Code option'],
+  [/&#x?[0-9a-f]+;|\\u[0-9a-f]{4}|%[0-9A-F]{2}/i, 'character code'],
+  [/\b[A-Za-z_]\w*\.[A-Za-z_]\w*\(|\bwindow\.\w/, 'code that looks like an address'],
+];
+const URL_RULE = /https?:\/\/|\bwww\./i;
+// Web addresses may stay only in the top-level README and the manifest's link fields.
+const URL_OK = new Set(['README.md', '.claude-plugin/plugin.json']);
+
+function textProblems(rel, text) {
+  const problems = [];
+  // In the README, check only the text of links, not their targets.
+  const body = rel === 'README.md' ? text.replace(/\]\([^)\s]+\)/g, ']()') : text;
+  body.split('\n').forEach((line, i) => {
+    for (const [re, what] of TEXT_RULES) if (re.test(line)) problems.push(`${rel}:${i + 1}: ${what}: ${line.trim().slice(0, 100)}`);
+    if (!URL_OK.has(rel) && URL_RULE.test(line)) problems.push(`${rel}:${i + 1}: web address`);
+    if (/\]\([^)]*\s[^)]*\)/.test(line)) problems.push(`${rel}:${i + 1}: link target with a space`);
+  });
+  return problems;
+}
+
+// Mirrors the directory's file and text rules for non-Verified publishers.
 function policyProblems(dir) {
   const problems = [];
   for (const rel of walk(dir)) {
@@ -190,6 +100,15 @@ function policyProblems(dir) {
     if (buf.includes(0)) problems.push(`${rel}: NUL byte`);
     if (!Buffer.from(buf.toString('utf8'), 'utf8').equals(buf)) problems.push(`${rel}: not valid UTF-8`);
     if (rel.startsWith('.claude-plugin/') && rel !== '.claude-plugin/plugin.json') problems.push(`${rel}: unexpected .claude-plugin file`);
+    let text = buf.toString('utf8');
+    if (rel === '.claude-plugin/plugin.json') {
+      // Link fields may hold addresses; check the rest of the manifest.
+      const manifest = JSON.parse(text);
+      for (const k of ['homepage', 'repository', 'documentationUrl', 'supportUrl', 'privacyPolicyUrl', 'termsOfServiceUrl']) delete manifest[k];
+      text = JSON.stringify(manifest, null, 2);
+      if (URL_RULE.test(text)) problems.push(`${rel}: web address outside the link fields`);
+    }
+    problems.push(...textProblems(rel, text));
   }
   return problems;
 }
