@@ -164,7 +164,7 @@ Retirar antes de crear el nuevo, porque los dos envíos tienen el mismo `name`.
 1. Primer envío de `plugins/test-gate` y `plugins/pgtap-rls` (`80613eb`): la validación del formulario pasó, pero el escaneo los dejó en **Needs changes** con `LOCAL_CODE_FILE_TYPE`. El commit siguiente (`003032a`, solo docs) se escaneó como otra versión y también fue rechazado.
 2. Se creó `scripts/build-directory.mjs` y la edición `directory/<name>` (`9d32a80`, `049503f`).
 3. Se retiraron los dos envíos y se enviaron de nuevo con `directory/test-gate` y `directory/pgtap-rls` (`049503f`).
-4. 2026-12-09: la versión `8d6b3ca` de los dos quedó en **Needs changes** por la regla nueva de texto con comandos. Se prepararon la apelación de las dos versiones y la edición en prosa (`directory-src/`) para enviarla solo si rechazan la apelación.
+4. 2026-12-09: la versión `8d6b3ca` de los dos quedó en **Needs changes** por la regla nueva de texto con comandos. El 2026-12-16 se apelaron las dos versiones con el motivo "I'm asking for an exception" (test-gate `CASE-D66EBFAC`, pgtap-rls `CASE-935AC26B`) y se preparó la edición en prosa (`directory-src/`) para hacer push solo si rechazan la apelación.
 
 **Después de enviar:** el escaneo de seguridad y la revisión llegan al correo de contacto. La primera versión la publica el usuario o el revisor; las siguientes se publican a mano mientras auto-publish esté apagado. Al subir una versión: bump en `plugin.json`, CHANGELOG, tag, y revisar en el portal que la nueva versión pasó el escaneo.
 
