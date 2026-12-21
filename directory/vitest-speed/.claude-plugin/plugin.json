@@ -1,0 +1,17 @@
+{
+  "name": "vitest-speed",
+  "displayName": "Vitest Speed",
+  "description": "Agent skill to make a Vitest suite cheaper without losing coverage: measure, diagnose each heavy file (import, waiting or DOM work), then apply one lever (shorter waits, mixed vmForks/forks pools, extracted rules) and prove it in a controlled experiment.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "AndresDiagoM"
+  },
+  "homepage": "https://github.com/AndresDiagoM/agent-testing-skills/tree/main/plugins/vitest-speed",
+  "repository": "https://github.com/AndresDiagoM/agent-testing-skills",
+  "documentationUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/plugins/vitest-speed/README.md",
+  "supportUrl": "https://github.com/AndresDiagoM/agent-testing-skills/issues",
+  "privacyPolicyUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/LICENSE",
+  "keywords": ["vitest", "testing", "performance", "test-speed", "vmforks", "jsdom", "debounce", "agent-skill"]
+}
