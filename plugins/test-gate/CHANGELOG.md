@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (2026-12-21)
+
+- Plugin directory: the directory edition is now prose only (the method as rules, no commands, code templates, scripts or file names), because the directory refuses text with commands. Written by hand in `directory-src/test-gate/`; `scripts/build-directory.mjs --check` lints it.
+- Full edition: no behaviour change. Kit scripts report 0.2.2.
+
 ## 0.2.1 (2026-11-12)
 
 - Docs only, no behaviour change. README: before/after, measured eval results, usage prompts, a real trimmed `.gate/last.json`, a flow diagram, updating and uninstalling, troubleshooting, badges. `npx skills` pinned to 1.7.4 (the version tested).

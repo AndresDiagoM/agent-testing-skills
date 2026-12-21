@@ -44,8 +44,8 @@ Then ask your agent, for example: "run the gate", "why is this e2e test flaky?",
 
 | Skill | What it does | Version |
 |---|---|---|
-| [test-gate](plugins/test-gate) | Run and supervise quality gates (lint, typecheck, unit, DB, build, e2e) in JS/TS projects with machine-readable evidence | 0.2.1 |
-| [pgtap-rls](plugins/pgtap-rls) | pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions | 0.3.1 |
+| [test-gate](plugins/test-gate) | Run and supervise quality gates (lint, typecheck, unit, DB, build, e2e) in JS/TS projects with machine-readable evidence | 0.2.2 |
+| [pgtap-rls](plugins/pgtap-rls) | pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions | 0.3.2 |
 
 Both skills share one evidence format (`.gate/last.json`), so a DB test step written by `pgtap-rls` shows up in the same gate report as `test-gate`'s steps.
 

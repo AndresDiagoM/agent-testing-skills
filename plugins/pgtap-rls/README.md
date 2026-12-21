@@ -2,7 +2,7 @@
 
 [![skills.sh](https://www.skills.sh/b/AndresDiagoM/agent-testing-skills)](https://www.skills.sh/andresdiagom/agent-testing-skills)
 ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Version 0.3.1](https://img.shields.io/badge/version-0.3.1-blue)
+![Version 0.3.2](https://img.shields.io/badge/version-0.3.2-blue)
 
 An agent skill that writes, reviews and runs pgTAP tests for Supabase/Postgres Row Level Security (RLS) policies, grants and SQL functions, and records the result as machine-readable evidence.
 

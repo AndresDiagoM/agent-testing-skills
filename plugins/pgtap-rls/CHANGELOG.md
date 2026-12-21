@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 (2026-12-21)
+
+- Plugin directory: the directory edition is now prose only (the method as rules, no commands, SQL templates, scripts or file names), because the directory refuses text with commands. Written by hand in `directory-src/pgtap-rls/`; `scripts/build-directory.mjs --check` lints it.
+- Full edition: no behaviour change. Scripts and `SKILL.md` metadata report 0.3.2.
+
 ## 0.3.1 (2026-11-12)
 
 - Docs only, no behaviour change. README: before/after, measured eval results, usage, a real trimmed `db:test` evidence step, updating and uninstalling, troubleshooting, badges; "Tested with" corrected (evals ran in Claude Code; the client-level template ran green). `npx skills` pinned to 1.7.4.

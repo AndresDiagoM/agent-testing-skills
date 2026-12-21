@@ -152,7 +152,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - **The kit's guard blocks a change that is legitimate:** add a comment `// test-guard: approved <reason>` in the same hunk as the change.
 - **Anything else:** open an issue at https://github.com/AndresDiagoM/agent-testing-skills/issues.
 
-## What is in v0.2.1
+## What is in v0.2.2
 
 - `SKILL.md` (14 rules), ten references and the evidence schema (v2, shared with `pgtap-rls`).
 - Optional repo kit in `skills/test-gate/assets/kit/`, installed with `node assets/kit/install.mjs --target <repo>` (dry-run by default):
