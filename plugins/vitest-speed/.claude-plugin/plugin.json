@@ -2,7 +2,7 @@
   "name": "vitest-speed",
   "displayName": "Vitest Speed",
   "description": "Agent skill to make a Vitest suite cheaper without losing coverage: measure, diagnose each heavy file (import, waiting or DOM work), then apply one lever (shorter waits, mixed vmForks/forks pools, extracted rules) and prove it in a controlled experiment.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "author": {
     "name": "AndresDiagoM"

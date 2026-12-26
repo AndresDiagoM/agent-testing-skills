@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-26)
+
+- Lever C: try fake timers first in a simple file (`fireEvent`, fixed pauses, stubbed requests), and a shorter delay otherwise. The component keeps its real delay and nothing in production changes. The reference says when not to use them (`waitFor` and `findBy*` hang on Vitest's fake clock), adds two checks that are free with a fake clock, and gives the measurements. Same change in the directory edition.
+- Evals run for the first time: see "Measured results" in the README. Eight graders in `negative-1`, `negative-4`, `q4` and `q5` failed right answers for their wording and were corrected.
+- Not verified: fake timers on a large real file or with `userEvent`.
+
 ## 0.1.0 (2026-12-21)
 
 - First version. `SKILL.md` (11 rules, a table from what a file's time is made of to a lever) and six references: `measure`, `lever-c-waits`, `lever-b-pools`, `lever-a-extract-logic`, `experiment-protocol`, `windows-notes`.

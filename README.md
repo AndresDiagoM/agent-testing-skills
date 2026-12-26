@@ -51,7 +51,7 @@ Then ask your agent, for example: "run the gate", "why is this e2e test flaky?",
 |---|---|---|
 | [test-gate](plugins/test-gate) | Run and supervise quality gates (lint, typecheck, unit, DB, build, e2e) in JS/TS projects with machine-readable evidence | 0.2.2 |
 | [pgtap-rls](plugins/pgtap-rls) | pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions | 0.3.2 |
-| [vitest-speed](plugins/vitest-speed) | Make a Vitest suite cheaper without losing coverage: diagnose each heavy file, one lever (waits, pools, extracted rules), a controlled experiment | 0.1.0 |
+| [vitest-speed](plugins/vitest-speed) | Make a Vitest suite cheaper without losing coverage: diagnose each heavy file, one lever (waits, pools, extracted rules), a controlled experiment | 0.2.0 |
 
 `test-gate` and `pgtap-rls` share one evidence format (`.gate/last.json`), so a DB test step written by `pgtap-rls` shows up in the same gate report as `test-gate`'s steps. `vitest-speed` writes experiment results, not gate evidence: after one of its changes is adopted, the proof is one normal `test-gate` run.
 

@@ -18,7 +18,7 @@ Repo rules and `test-gate` win over this skill. An experiment is not a gate: aft
 5. Three interleaved pairs (A, B, A, B, A, B). Keep a change only if it is faster by more than 10 % in every pair and no test newly fails. Otherwise revert.
 6. Same tests or it failed. A pool or config change must run the same files and tests as the baseline. Fewer is a failure even if what ran is green. Grep the log for `heap out of memory` and `Worker exited unexpectedly`. `scripts/bench-cell.mjs --compare` checks it.
 7. A fresh worktree needs its workspace packages built before you measure or typecheck.
-8. Never delete, skip or weaken a test, raise a timeout, add a retry, or use `isolate: false` on files with `vi.mock`, fake timers or stubs. A wait that guards a race becomes a scaled wait or a signal, never nothing.
+8. Never delete, skip or weaken a test, raise a timeout, add a retry, or use `isolate: false` on files with `vi.mock`, fake timers or stubs. A wait that guards a race becomes a signal, a scaled wait or a fake-clock advance, never nothing.
 9. One screen or file per PR, the heaviest first. Report before and after: files, tests, wall, worker time per bucket, failures, machine state.
 10. Every number says its conditions. One project and one machine is not a rule: say so.
 11. Do not chase the antivirus on Windows: it was ruled out for repeated runs (`references/windows-notes.md`).
@@ -27,7 +27,7 @@ Repo rules and `test-gate` win over this skill. An experiment is not a gate: aft
 
 | What its time is made of | Lever | Read |
 |---|---|---|
-| tests bucket, and timers FIRED (debounce, `pause(400)`) add up to 20 % or more of it | C: shorten the wait | `references/lever-c-waits.md` |
+| tests bucket, and timers FIRED (debounce, `pause(400)`) add up to 20 % or more of it | C: fake timers if the file is simple, else a shorter delay | `references/lever-c-waits.md` |
 | `environment` and `import` large across many files | B: mixed `vmForks` + `forks` projects | `references/lever-b-pools.md` |
 | tests bucket, and a render test loops over a table, a boundary pair or languages | A: move that rule to a `node` test (only there: as a general move it did not pay) | `references/lever-a-extract-logic.md` |
 | no timer fires, or import dominates, or flat cost per render | none: report it and stop | `references/measure.md` |
@@ -45,7 +45,7 @@ Repo rules and `test-gate` win over this skill. An experiment is not a gate: aft
 | Task | File |
 |---|---|
 | Reading `Duration` and per-file times, the quiet-machine check | `references/measure.md` |
-| Waits: debounce, `pause()`, `waitFor`, the timer audit | `references/lever-c-waits.md` |
+| Waits: debounce, `pause()`, `waitFor`, fake timers, the timer audit | `references/lever-c-waits.md` |
 | `vmForks`, memory limit, forks-only files | `references/lever-b-pools.md` |
 | A render test over a table of inputs | `references/lever-a-extract-logic.md` |
 | Cells, 3 pairs, the 10 % rule, report template | `references/experiment-protocol.md` |

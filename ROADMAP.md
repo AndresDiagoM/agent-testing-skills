@@ -34,8 +34,9 @@
 
 - `SKILL.md` (11 rules, under 5 KB, a table from what a heavy file's time is made of to a lever) and six references: `measure`, `lever-c-waits`, `lever-b-pools`, `lever-a-extract-logic`, `experiment-protocol`, `windows-notes`.
 - Scripts with `node:test` tests: `rank-tests.mjs` (a screen), `timer-audit.mjs` (timers fired versus created, per test), `bench-cell.mjs` (cells, `--compare` with a same-test-count check).
-- Evals: 6 trigger, 8 negative and 5 quality cases (Q1-Q5), static fixtures, no Bash. Not run against a model yet.
-- Next: run the evals, then repeat the measurements on a second project and on a quiet CI machine; verify `timer-audit.mjs` with pnpm; try fake timers for lever C; decide on a global install. The prose directory edition and the icon are done (2026-12-21).
+- Evals: 6 trigger, 8 negative and 5 quality cases (Q1-Q5), static fixtures, no Bash. Run on 2026-12-26 with 0.2.0 (Sonnet): 1.00 with the skill, 0.89 without; no gain in Q4 and Q5.
+- v0.2.0 (2026-12-26): lever C tries fake timers first in simple files.
+- Next: repeat the measurements on a second project and on a quiet CI machine; verify `timer-audit.mjs` with pnpm; try fake timers on a large real file; decide on a global install. The prose directory edition and the icon are done (2026-12-21).
 
 ## v0.3 (planned)
 

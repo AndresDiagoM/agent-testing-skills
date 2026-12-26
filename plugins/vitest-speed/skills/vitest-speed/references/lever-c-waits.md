@@ -29,7 +29,30 @@ How the bound compared with what was measured: Selection 190 x 250 ms = 47.5 s o
 
 Without the scripts (the manual method; the evidence used a temporary wrapper of `setTimeout` that counted per test): in a setup file, wrap `setTimeout` and `clearTimeout`, count per delay the timers created, fired (the wrapped callback ran) and cleared, keyed by test name from a `beforeEach`, and join with the per-test durations of the JSON reporter. Remove the setup file afterwards. `timer-audit.mjs` automates exactly this.
 
-## Make the delay overridable
+## Choose: fake timers first where they are simple, else a shorter delay
+
+| The file | Use |
+|---|---|
+| Drives the component with `fireEvent`, waits with `pause(N)` or a few `waitFor`, and its requests are stubs (promises, no real I/O) | Fake timers |
+| Uses `userEvent`, `findBy*` or many `waitFor`, or needs real I/O or a clock that moves by itself | A shorter delay (next section) |
+
+Fake timers need no production change: the component keeps its real delay, the pauses keep their numbers, and there is no mocked constant to pin.
+
+```ts
+// AddressField.test.tsx  (the app waits 300 ms; the old pause was 450 ms of real time)
+const pause = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+beforeEach(() => { vi.useFakeTimers() })
+afterEach(() => { cleanup(); vi.useRealTimers() })
+```
+
+- `waitFor` and `findBy*` do not move Vitest's fake clock: in a small test both hung until the test timeout. Replace each one with `await pause(N)` and a direct assertion. `useFakeTimers({ shouldAdvanceTime: true })` makes `waitFor` pass, but the clock then runs in real time and the wait is back.
+- A test that proves nothing happens still advances the clock past the delay before it asserts.
+- Two checks that real time made expensive are now free. The exact delay: `await pause(299)`, no call; `await pause(1)`, one call. A burst with time between the keys (`await pause(100)` after each): one call at the end. In a small test both failed when the delay was set to 0 and when it was doubled.
+- The mutation checks below apply here too.
+
+Evidence: one small synthetic file, Vitest 4.1.12, jsdom, one worker, three interleaved rounds on a busy machine (CPU 27-100 %, so read the order, not the size). Sum of test durations: 4.4-5.3 s before, 0.84-1.01 s with a shorter delay, 0.30-0.40 s with fake timers, same order in every round. Wall time was mostly start-up. 13 fake-timer rewrites of that file written by agents were all green and all caught the first and third mutations below plus "drop the stale-answer check".
+
+## Make the delay overridable (when fake timers do not fit)
 
 The delay must be a named exported constant in a module the component IMPORTS. A `vi.mock` of the component's own file does not change its internal bindings: in a small test project, with the constant inside the component file, 5 of 14 tests failed.
 
@@ -87,7 +110,7 @@ Then 5 runs in a row, all green.
 - Deleting a negative `pause`, or turning it into a `waitFor`.
 - Moving the delay to 0: `setTimeout(0)` still races with awaits between edits.
 - `isolate: false` or any retry or timeout change to hide a race.
-- Fake timers were not tried: after the debounce change about 4.4 s of timers were left (10 % of 42-45 s), and `findBy*`, `waitFor` and `userEvent` need `advanceTimers` or `shouldAdvanceTime` care. The file already had two small fake-timer tests that wrap `advanceTimersByTime` in `act`. Expected gain 10 % at a real risk of flakiness. A fake-timer fix is acceptable where it is simple; it was not measured here.
+- Fake timers in a big file full of `findBy*`, `waitFor` or `userEvent`: not tried. In the selection screen about 4.4 s of timers were left after the debounce change (10 % of 42-45 s), so the expected gain was 10 % at a real risk of flakiness.
 - Editing with `sed -i` on Windows: it dropped the CRLF line endings of one test file. Edit with the editor tool or Python, and check `git diff --stat`.
 
 ## Per file checklist
@@ -95,9 +118,9 @@ Then 5 runs in a row, all green.
 1. Run the file twice alone; save per-test durations; note CPU %.
 2. Find the delays (component and imports) and count the waits (`rank-tests`, then `timer-audit`).
 3. Bound under 20 %: stop and report.
-4. Export the constant (flag it as a production change); add the pin test.
-5. Mock it with `vi.mock` + `vi.hoisted`; run the file; same tests, same `expect` count.
-6. Replace each pause by class.
+4. Choose. Fake timers: fake the clock, make `pause` advance it, replace each `waitFor`. Shorter delay: export the constant (flag it as a production change), add the pin test, mock it with `vi.mock` + `vi.hoisted`.
+5. Run the file: same tests, same `expect` count.
+6. Shorter delay only: replace each pause by class.
 7. Mutation checks; restore; `cmp`.
 8. Paired measurement at the same load, 3 pairs if you can; report the load next to every number.
 9. 5 runs in a row, green.
@@ -105,4 +128,4 @@ Then 5 runs in a row, all green.
 
 ## Not verified
 
-The share of the remaining 42-45 s in the first file that is `findBy*` versus React work versus role queries (one loaded instrumented run). Behaviour inside a 4-worker run (only accidental load). That 20 ms holds on a much slower CI machine (the ordering argument says yes). Runtime `expect` counts (only static counts were compared). `timer-audit.mjs` itself was verified on small fixtures with Vitest 4.1.12, not on the project of the evidence, and not with pnpm.
+The share of the remaining 42-45 s in the first file that is `findBy*` versus React work versus role queries (one loaded instrumented run). Behaviour inside a 4-worker run (only accidental load). Fake timers on a large real file, and with `userEvent`. That 20 ms holds on a much slower CI machine (the ordering argument says yes). Runtime `expect` counts (only static counts were compared). `timer-audit.mjs` itself was verified on small fixtures with Vitest 4.1.12, not on the project of the evidence, and not with pnpm.

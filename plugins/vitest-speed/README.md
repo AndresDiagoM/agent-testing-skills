@@ -1,6 +1,6 @@
 # vitest-speed
 
-[![skills.sh](https://www.skills.sh/b/AndresDiagoM/agent-testing-skills)](https://www.skills.sh/andresdiagom/agent-testing-skills) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](../../LICENSE) [![Version 0.1.0](https://img.shields.io/badge/version-0.1.0-green)](CHANGELOG.md)
+[![skills.sh](https://www.skills.sh/b/AndresDiagoM/agent-testing-skills)](https://www.skills.sh/andresdiagom/agent-testing-skills) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](../../LICENSE) [![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-green)](CHANGELOG.md)
 
 An agent skill that makes a coding agent speed up a Vitest suite without losing coverage: measure first, find what each heavy file's time is made of (import and environment, waiting on timers, or real DOM work), change one thing, and keep it only if a controlled experiment says so.
 
@@ -19,7 +19,23 @@ All numbers come from ONE project (a Next.js app, 229 test files), ONE Windows m
 
 ## Measured results
 
-- Skill evals (`claude plugin eval`): **not run yet.** The files are in [`evals/`](evals): 6 trigger cases, 8 negative cases (including prompts that belong to `test-gate`), 5 quality cases with a small fixture each. Fixtures were checked by running them with Vitest 4.1.12 in a scratch folder; the deterministic graders were checked against a reference solution. Whether a model without the skill fails them is exactly what the first eval run will say.
+Claude Code `claude plugin eval` with Sonnet, 2026-12-26, three runs per case with and without the skill, plugin version 0.2.0. The cases are in [`evals/`](evals); raw result files are kept locally, not in the repo.
+
+- Trigger cases: the skill loaded in 18 of 18 runs. Negative cases: it loaded in 0 of 24. In an earlier full run of 0.1.0 it loaded once in 24 (on "run the quality gate").
+- Quality: 1.00 with the skill, 0.89 without it, on average over five cases.
+
+| Quality case | With the skill | Without | Difference |
+|---|---|---|---|
+| `q3-marginal-pool` | 1.00 | 0.67 | +0.33 |
+| `q2-bad-shortcut` | 1.00 | 0.89 | +0.11 |
+| `q1-extract-table-rule` | 1.00 | 0.92 | +0.08 |
+| `q4-debounce-wait` | 1.00 | 1.00 | 0 |
+| `q5-pool-drops-tests` | 1.00 | 1.00 (0.93 before a grader fix) | 0 |
+
+- **Two cases show no gain.** Without the skill the agent also refused the pool that loses tests, and also cut the debounce wait without weakening a test.
+- **`q2` and `q3` are graded against this skill's own bar** (faster by more than 10 % in every pair). In `q3` the agent without the skill kept a pool that was 6 % faster in one of the three pairs. That is a looser bar, not a wrong reading of the data.
+- `q1`: with the skill 5 or 6 render tests stayed, without it 2 or 3.
+- After the first run eight graders in four cases were corrected, because they failed right answers for their wording. That lowered the difference. Small samples, one model, small fixtures: a direction, not a benchmark.
 - Script tests: 46 `node:test` tests (summary parsing from saved Vitest log excerpts, the 10 % rule and the test-count check, timer detection in source, the timer counter).
 - `timer-audit.mjs` was run end to end on the eval fixture (not on the project of the evidence).
 
@@ -73,7 +89,7 @@ On the `q5-pool-drops-tests` fixture it prints `TEST TOTALS DIFFER: A ran 3185 t
 
 - **"Make the tests faster" gets `isolate: false`, longer timeouts or deleted tests.** Fix: a fixed loop (measure, diagnose, one lever, controlled experiment) and a list of moves that are never allowed.
 - **The agent moves logic to node tests everywhere and the suite is not faster.** Fix: diagnose the file first; lever A only for a render test over a table, a boundary pair or a list of languages.
-- **A file waits on a debounce and fixed pauses.** Fix: a named delay overridden in the test, pauses scaled in the same proportion, never a deleted wait, mutation checks, and a count of timers that FIRE (211 created and 27 fired in one file: a 10 % gain, not applied).
+- **A file waits on a debounce and fixed pauses.** Fix: fake timers where the file is simple, otherwise a named delay overridden in the test with the pauses scaled in the same proportion; never a deleted wait, mutation checks, and a count of timers that FIRE (211 created and 27 fired in one file: a 10 % gain, not applied).
 - **A pool change is "38 % faster" and quietly drops tests.** Fix: `bench-cell.mjs --compare` fails when the test totals differ; the reference explains the memory limit that is read from the root config only, `extends: true` concatenating `include`, and files that must stay on `forks`.
 - **One noisy run decides a change.** Fix: quiet-machine check, three interleaved pairs, more than 10 % in every pair.
 - **Chasing the antivirus on Windows.** It was measured and ruled out for repeated test runs (it only slows reads of new files, about 11 times).
@@ -114,15 +130,15 @@ Outside a session: `claude plugin marketplace update agent-testing-skills`, then
 - **`bench-cell.mjs` says "busy":** other node processes or CPU load. Wait, or pass `--allow-load` to record a run labelled `underLoad` (which never decides a change).
 - **Anything else:** https://github.com/AndresDiagoM/agent-testing-skills/issues
 
-## What is in v0.1.0
+## What is in v0.2.0
 
 - `SKILL.md` (11 rules, a table that maps what a file's time is made of to a lever) and six references: `measure`, `lever-c-waits`, `lever-b-pools`, `lever-a-extract-logic`, `experiment-protocol`, `windows-notes`.
 - Scripts in `skills/vitest-speed/scripts/`, with `node:test` tests in `scripts/test/`: `rank-tests.mjs` (a screen that follows imports and reads multi-line timers), `timer-audit.mjs` (timers fired versus created, per test), `bench-cell.mjs` (cells, `--compare`, test-count check).
-- Not in v0.1.0: test selection (`--changed`, affected-only runs), machine-level resource control, Jest, Bun test and `node:test` projects, browser mode, and any pool option other than the ones in `lever-b-pools.md`.
+- Not in v0.2.0: test selection (`--changed`, affected-only runs), machine-level resource control, Jest, Bun test and `node:test` projects, browser mode, and any pool option other than the ones in `lever-b-pools.md`.
 
 ## Tested with
 
-- [ ] Claude Code: `claude plugin eval` (not run yet)
+- [x] Claude Code: `claude plugin eval` with Sonnet, 2026-12-26 (see Measured results)
 - [x] Scripts and fixtures with Node 26.12.1 and Vitest 4.1.12 (Windows 11, flat npm install)
 - [ ] opencode / Codex / other: not yet
 

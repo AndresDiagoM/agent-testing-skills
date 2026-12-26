@@ -11,10 +11,10 @@ Ver `../../METODOLOGIA.md` para el detalle de cada fase.
 ## Fase 2: Probar en local
 - [ ] Probada a mano con `claude --plugin-dir ./plugins/vitest-speed`
 - [x] Casos `trigger-*`, `negative-*` y `q*` escritos; fixtures corridos con Vitest 4.1.12 en una carpeta temporal
-- [ ] **Puerta 2:** `claude plugin eval ./plugins/vitest-speed` pasa, con delta positivo (no se ha corrido)
+- [x] **Puerta 2:** `claude plugin eval ./plugins/vitest-speed` pasa, con delta positivo (2026-12-26, Sonnet, 0.2.0: 1,00 con la skill y 0,89 sin ella; `q4` y `q5` sin ganancia)
 
 ## Fase 3: Publicar en el marketplace
-- [ ] `version` subida y `CHANGELOG.md` actualizado (0.1.0 sin publicar)
+- [x] `version` subida y `CHANGELOG.md` actualizado (0.2.0, 2026-12-26)
 - [ ] `claude plugin validate ./plugins/vitest-speed --strict` y `claude plugin validate . --strict`
 - [ ] Push hecho
 - [ ] **Puerta 3:** instalada desde GitHub en una sesión limpia y se activa

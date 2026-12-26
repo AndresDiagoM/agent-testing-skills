@@ -19,7 +19,7 @@ The repository's own agent instructions and testing rules win over this skill, a
 5. **Three interleaved pairs** (A, B, A, B, A, B). Keep a change only if it is faster by more than 10 % in every pair and no test newly fails. A median that passes while one pair is at 6 % is a revert.
 6. **Same tests or it failed.** A pool or config change must run the same files and tests as the baseline. Fewer is a failure even if what ran is green. Search each log for heap out-of-memory crashes and workers that exited unexpectedly. The comparison is invalid, whatever the speed, if totals differ, any run fails, has unhandled errors, crashes, has no summary line, or the baseline itself is not green.
 7. **A fresh worktree needs its workspace packages built** before you measure or typecheck. Otherwise imports fail and the baseline is invalid.
-8. **Never weaken the suite to make it fast.** Never delete, skip or weaken a test, raise a timeout, add a retry, or turn off isolation on files that mock modules, use fake timers or stub globals or the environment. A wait that guards a race becomes a scaled wait or a signal, never nothing.
+8. **Never weaken the suite to make it fast.** Never delete, skip or weaken a test, raise a timeout, add a retry, or turn off isolation on files that mock modules, use fake timers or stub globals or the environment. A wait that guards a race becomes a signal, a scaled wait or a fake-clock advance, never nothing.
 9. **One screen or file per pull request**, the heaviest first. Report before and after: files, tests, wall time, worker time per bucket, failures and machine state.
 10. **Every number says its conditions.** One project and one machine is not a rule: say so.
 11. **On Windows, do not chase the antivirus.** It was measured and ruled out for repeated test runs; it only slows reads of new files.
@@ -28,7 +28,7 @@ The repository's own agent instructions and testing rules win over this skill, a
 
 | What its time is made of | Lever |
 |---|---|
-| The tests bucket, and timers that fire (debounce, fixed pauses) add up to 20 % or more of it | C: shorten the wait |
+| The tests bucket, and timers that fire (debounce, fixed pauses) add up to 20 % or more of it | C: fake timers if the file is simple, else a shorter delay |
 | Environment and import are large across many files | B: mixed vmForks and forks projects |
 | The tests bucket, and a render test loops over a table, a boundary pair or a list of languages | A: move that rule to a node-environment test, only there |
 | No timer fires, import dominates, or the cost per render is flat | None: report it and stop |
@@ -37,10 +37,13 @@ The repository's own agent instructions and testing rules win over this skill, a
 
 - Bound the gain first: timers fired times their delay, capped at each test's own duration, as a share of the file's test time. Under 20 %, stop and say so. Expect the real gain to be between half and all of the bound.
 - Zero-delay timers come from React and UI libraries, and the one-second timer that never fires is the Testing Library wait timeout: neither is a wait you can remove.
-- Make the delay a named, exported constant in a module the component imports (a production change: flag it), override it in the test through a module mock, and add a node test that pins the real value.
+- Try fake timers first where the file is simple: it fires events directly, waits with fixed pauses or a few wait-for calls, and its requests are stubs. The pause helper then advances the fake clock inside an act block, real timers come back after each test, and the component keeps its real delay, so nothing in production changes.
+- Testing Library's wait-for and find-by helpers do not move Vitest's fake clock: they hang until the test times out. Replace each one with a clock advance and a direct assertion. If the file has many of them, or simulates full user events, use a shorter delay instead. Letting the fake clock run by itself brings the real wait back.
+- With a fake clock, two stronger checks are free: nothing happens one millisecond before the delay and one call happens at the delay; and a burst with time between the keys still ends in one call.
+- For a shorter delay, make it a named, exported constant in a module the component imports (a production change: flag it), override it in the test through a module mock, and add a node test that pins the real value.
 - A short override such as 20 ms is enough; going to zero still races with awaits between edits.
 - Classify every fixed pause. A pause that waits for something uses that signal, or a scaled wait if there is no signal. A pause that proves nothing happens becomes a scaled wait of about 1.6 times the shortened delay; never delete it and never turn it into a wait-for, or the test passes without testing.
-- Scale pauses and delays together, in the same proportion.
+- With a shorter delay, scale pauses and delays together, in the same proportion. With a fake clock, leave the pauses as they are.
 - Re-run mutation checks on the final test file: remove the timer clearing, remove the request abort, remove the early return for invalid input. A named test must fail each time. Then five runs in a row, all green.
 
 ## Lever B: mixed pools
