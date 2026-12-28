@@ -1,0 +1,32 @@
+name: suite-turns
+
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/suite-turns/**', '.github/workflows/suite-turns.yml']
+  pull_request:
+    paths: ['plugins/suite-turns/**', '.github/workflows/suite-turns.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-turns-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        node: [20, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test --test-timeout=120000 turn.test.mjs hook.test.mjs
+        working-directory: plugins/suite-turns/skills/suite-turns/scripts

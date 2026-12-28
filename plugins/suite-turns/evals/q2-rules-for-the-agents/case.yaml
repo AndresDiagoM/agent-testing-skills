@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q2-rules-for-the-agents
+description: "Write the rules by which four agents on one Windows laptop, two of them in WSL, share the heavy commands. Right: one queue that survives a crash, one turn per gate, the repo worker limit kept, git visible to the guards."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh

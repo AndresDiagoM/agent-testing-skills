@@ -1,0 +1,28 @@
+{
+  "name": "suite-turns",
+  "displayName": "Suite Turns",
+  "description": "One heavy command at a time on a computer that several coding agents share: a queue for test suites, builds and type checks (one for Windows and WSL together), a hook that stops the ones that skip it, and a skill that teaches how to wait.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "AndresDiagoM"
+  },
+  "homepage": "https://github.com/AndresDiagoM/agent-testing-skills/tree/main/plugins/suite-turns",
+  "repository": "https://github.com/AndresDiagoM/agent-testing-skills",
+  "documentationUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/plugins/suite-turns/README.md",
+  "supportUrl": "https://github.com/AndresDiagoM/agent-testing-skills/issues",
+  "privacyPolicyUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/AndresDiagoM/agent-testing-skills/blob/main/LICENSE",
+  "keywords": [
+    "testing",
+    "agents",
+    "queue",
+    "lock",
+    "worktrees",
+    "windows",
+    "wsl",
+    "test-suite",
+    "hook",
+    "agent-skill"
+  ]
+}

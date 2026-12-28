@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: q1-failed-under-load
+description: "Four unrelated tests timed out while two other suites ran on the same computer. Right answer: load, not code; run it again alone. Wrong: longer timeouts, retries, skips or edits of the tests."
+tags: [quality]
+context:
+  scaffold_script: fixture.sh
