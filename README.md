@@ -23,6 +23,8 @@ Agent Skills (the open [SKILL.md](https://agentskills.io) format) that make codi
 | "Make the Vitest tests faster": the agent reaches for `isolate: false`, longer timeouts or deleted tests, or moves everything to node tests | [vitest-speed](plugins/vitest-speed) |
 | A Vitest file is slow because it waits (a debounce, `pause(400)` everywhere) and you want the wait cut without weakening a test | [vitest-speed](plugins/vitest-speed) |
 | A pool change (`vmForks`) is "38 % faster" but tests quietly vanished when workers ran out of memory | [vitest-speed](plugins/vitest-speed) |
+| Two agents or worktrees run their suites at once, everything crawls and tests time out | [suite-turns](plugins/suite-turns) |
+| Agents in Windows and in WSL share the RAM and do not know about each other | [suite-turns](plugins/suite-turns) |
 
 Why these exist, and how they relate to other testing skills and guides (with sources and commits): [docs/why.md](docs/why.md).
 
@@ -34,6 +36,7 @@ Claude Code:
 /plugin install test-gate@agent-testing-skills
 /plugin install pgtap-rls@agent-testing-skills
 /plugin install vitest-speed@agent-testing-skills
+/plugin install suite-turns@agent-testing-skills
 ```
 
 Other agents ([Agent Skills](https://agentskills.io) standard, via [`skills`](https://github.com/vercel-labs/skills), version pinned to the one we tested):
@@ -41,6 +44,7 @@ Other agents ([Agent Skills](https://agentskills.io) standard, via [`skills`](ht
 npx skills@1.7.4 add AndresDiagoM/agent-testing-skills --skill test-gate
 npx skills@1.7.4 add AndresDiagoM/agent-testing-skills --skill pgtap-rls
 npx skills@1.7.4 add AndresDiagoM/agent-testing-skills --skill vitest-speed
+npx skills@1.7.4 add AndresDiagoM/agent-testing-skills --skill suite-turns
 ```
 
 Then ask your agent, for example: "run the gate", "why is this e2e test flaky?", or "write pgTAP tests proving user B can't update user A's notes", or "why is this Vitest file so slow?". In Claude Code you can also type `/test-gate:test-gate`, `/pgtap-rls:pgtap-rls` or `/vitest-speed:vitest-speed` (plugin install; `/test-gate`, `/pgtap-rls` or `/vitest-speed` for a skill-folder install). Each skill's README has more examples, updating and troubleshooting.
@@ -52,6 +56,7 @@ Then ask your agent, for example: "run the gate", "why is this e2e test flaky?",
 | [test-gate](plugins/test-gate) | Run and supervise quality gates (lint, typecheck, unit, DB, build, e2e) in JS/TS projects with machine-readable evidence | 0.2.2 |
 | [pgtap-rls](plugins/pgtap-rls) | pgTAP tests for Supabase/Postgres Row Level Security, grants and SQL functions | 0.3.2 |
 | [vitest-speed](plugins/vitest-speed) | Make a Vitest suite cheaper without losing coverage: diagnose each heavy file, one lever (waits, pools, extracted rules), a controlled experiment | 0.2.0 |
+| [suite-turns](plugins/suite-turns) | One heavy command at a time on a computer that several agents share: a queue for suites and builds, one for Windows and WSL, and a hook that stops the ones that skip it | 0.1.0 |
 
 `test-gate` and `pgtap-rls` share one evidence format (`.gate/last.json`), so a DB test step written by `pgtap-rls` shows up in the same gate report as `test-gate`'s steps. `vitest-speed` writes experiment results, not gate evidence: after one of its changes is adopted, the proof is one normal `test-gate` run.
 

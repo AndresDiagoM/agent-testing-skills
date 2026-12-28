@@ -38,6 +38,12 @@
 - v0.2.0 (2026-12-26): lever C tries fake timers first in simple files.
 - Next: repeat the measurements on a second project and on a quiet CI machine; verify `timer-audit.mjs` with pnpm; try fake timers on a large real file; decide on a global install. The prose directory edition and the icon are done (2026-12-21).
 
+## suite-turns v0.1.0 (2026-12-28, written, not yet released)
+
+- A queue for heavy commands on one computer (`turn.mjs`), a hook that stops the ones that skip it (`hook.mjs`) and the skill that explains both. One queue for Windows and WSL.
+- 150 `node:test` tests on Windows and Linux. Evals: 4 trigger, 5 negative and 3 quality cases; gain only in `q2`.
+- Next: macOS, for which CI is the first real run; live sessions of Codex, opencode and Antigravity with the hook; Claude Code's own Linux sandbox; a second person's computer.
+
 ## v0.3 (planned)
 
 **test-gate**
