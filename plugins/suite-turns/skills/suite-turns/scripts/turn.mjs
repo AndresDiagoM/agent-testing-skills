@@ -10,6 +10,7 @@
 // the next one. Waiters stay connected to the holder: the connection closing is what wakes them, no polling.
 // Inside WSL the turn is the one of Windows, taken through the Windows node, because both share the RAM.
 import { spawn, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -51,7 +52,9 @@ const clock = (ms) => {
 
 const name = `suite-turns-${process.env.SUITE_TURNS_NAME || os.userInfo().username}`.replace(/[^\w.-]/g, '_');
 const dir = process.env.SUITE_TURNS_DIR || path.join(os.homedir(), '.suite-turns');
-const socketFile = path.join(dir, `${name}.sock`);
+const inDir = path.join(dir, `${name}.sock`);
+// macOS takes at most 103 bytes for the path of a socket, and a longer one cannot be opened.
+const socketFile = Buffer.byteLength(inDir) <= 103 ? inDir : `/tmp/suite-turns-${createHash('sha256').update(inDir).digest('hex').slice(0, 20)}.sock`;
 const address = WIN ? `\\\\.\\pipe\\${name}` : MAC ? socketFile : `\0${name}`;
 const currentFile = path.join(dir, `${name}.running.json`);
 
@@ -89,7 +92,7 @@ function parse(argv) {
 function lockFile() {
   const [O_RDWR, O_NONBLOCK, O_EXLOCK, O_CREAT] = [0x2, 0x4, 0x20, 0x200];
   mkdirSync(dir, { recursive: true });
-  try { openSync(`${socketFile}.lock`, O_RDWR | O_CREAT | O_EXLOCK | O_NONBLOCK, 0o600); } catch (e) {
+  try { openSync(`${inDir}.lock`, O_RDWR | O_CREAT | O_EXLOCK | O_NONBLOCK, 0o600); } catch (e) {
     if (e.code === 'EAGAIN' || e.code === 'EWOULDBLOCK') return false;
     throw e;
   }

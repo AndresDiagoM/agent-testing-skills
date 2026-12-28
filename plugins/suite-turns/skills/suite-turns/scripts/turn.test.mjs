@@ -1,4 +1,4 @@
-// node --test turn.test.mjs   (Windows and Linux; every test uses its own queue)
+// node --test turn.test.mjs   (every test uses its own queue)
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,8 +16,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let n = 0;
 
 // A queue of its own, and a script that notes when it starts and ends.
-function queue() {
-  const dir = mkdtempSync(path.join(root, 'q-'));
+function queue(parent = root) {
+  const dir = mkdtempSync(path.join(parent, 'q-'));
   const notes = path.join(dir, 'notes.txt');
   const job = path.join(dir, 'job-test.mjs');
   writeFileSync(job, `import { appendFileSync } from 'node:fs';
@@ -55,6 +55,18 @@ describe('suite-turns', { concurrency: 6 }, () => {
     assert.deepEqual(results.map((r) => r.code), [0, 0, 0, 0, 0]);
     assert.deepEqual(q.read(), ['a', 'b', 'c', 'd', 'e'].flatMap((id) => [`start ${id}`, `end ${id}`]));
     assert.match(results[1].err, /busy: .*number 1 in the queue/);
+  });
+
+  // On macOS the folders of the other tests are too long for a socket, and this one is not.
+  it('works in a folder with a short path', async () => {
+    const q = queue(WIN ? root : '/tmp');
+    const first = q.turn(q.node('a', '1500'));
+    await q.until(() => q.read().length === 1, 'the first run');
+    const second = await q.turn(q.node('b', '10')).done;
+    await first.done;
+    assert.match(second.err, /busy: .*number 1 in the queue/);
+    assert.deepEqual(q.read(), ['start a', 'end a', 'start b', 'end b']);
+    rmSync(q.dir, { recursive: true, force: true, maxRetries: 5 });
   });
 
   it('never overlaps when many start at the same moment', async () => {
