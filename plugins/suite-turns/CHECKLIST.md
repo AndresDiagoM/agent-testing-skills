@@ -14,10 +14,10 @@ Ver `../../METODOLOGIA.md` para el detalle de cada fase.
 - [x] **Puerta 2:** `claude plugin eval ./plugins/suite-turns` pasa, con delta positivo (2026-12-28, Sonnet, tres corridas: `q2` +0,33; `q1` y `q3` sin ganancia)
 
 ## Fase 3: Publicar en el marketplace
-- [x] `version` y `CHANGELOG.md` (0.1.0; falta la fecha de publicación)
+- [x] `version` y `CHANGELOG.md` (0.1.0, 2026-12-28)
 - [x] `claude plugin validate ./plugins/suite-turns --strict` y `claude plugin validate . --strict`
-- [ ] Push hecho
-- [ ] CI en verde en Windows, Ubuntu y macOS (`.github/workflows/suite-turns.yml`); si macOS pasa, corregir "Tested with" en el README, `compatibility` en SKILL.md y el CHANGELOG
+- [x] Push hecho (PR 1)
+- [x] CI en Windows, Ubuntu y macOS (`.github/workflows/suite-turns.yml`). La primera corrida en macOS encontró un fallo real: la ruta del socket pasaba de 103 bytes
 - [ ] **Puerta 3:** instalada desde GitHub en una sesión limpia y se activa
 
 ## Fase 4: Otros agentes

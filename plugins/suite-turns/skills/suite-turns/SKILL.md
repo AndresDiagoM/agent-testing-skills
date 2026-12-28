@@ -2,7 +2,7 @@
 name: suite-turns
 description: "Make coding agents that share one computer take turns with heavy commands: full test suites, e2e, builds, whole-repo type checks, a git push whose hook runs the tests. Use before starting one of these on a computer where other agents, sessions or worktrees may be working, when tests time out or fail only while something else runs, when two suites or builds at once use up the RAM, or when asked to queue, serialize or coordinate heavy runs between agents (Claude Code, Codex, opencode, Antigravity). Not for a suite that is slow on its own with nothing else running (use vitest-speed), a single test file, a dev server or watcher, CI pipelines, or how to run and report a gate (use test-gate)."
 license: Apache-2.0
-compatibility: "Node 20+; Windows, Linux and WSL. macOS: written, not tested"
+compatibility: "Node 20+; Windows, Linux, WSL and macOS (there, only its tests have run)"
 ---
 
 # Suite Turns

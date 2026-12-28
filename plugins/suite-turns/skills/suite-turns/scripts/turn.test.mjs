@@ -35,8 +35,8 @@ note('start'); setTimeout(() => { note('end'); process.exit(Number(code)); }, Nu
     return result;
   };
   const read = () => (existsSync(notes) ? readFileSync(notes, 'utf8').trim().split('\n') : []);
-  const until = async (test, what) => {
-    for (let i = 0; i < 200; i++) { if (await test()) return; await sleep(50); }
+  const until = async (test, what, ms = 20_000) => {
+    for (const end = Date.now() + ms; Date.now() < end;) { if (await test()) return; await sleep(50); }
     assert.fail(`never happened: ${what}`);
   };
   return { dir, job, env, turn, read, until, node: (...args) => ['--', process.execPath, job, ...args] };
@@ -112,16 +112,25 @@ describe('suite-turns', { concurrency: 6 }, () => {
 
   it('a holder that is killed frees the turn, but only when its command has ended', async () => {
     const q = queue();
+    // It works until it is told to stop, so that a slow look at the processes cannot miss it.
+    const stop = path.join(q.dir, 'stop');
+    const job = path.join(q.dir, 'long-test.mjs');
+    writeFileSync(job, `import { appendFileSync, existsSync } from 'node:fs';
+const note = (t) => appendFileSync(${JSON.stringify(path.join(q.dir, 'notes.txt'))}, t + ' a\\n'); const from = Date.now(); note('start');
+setInterval(() => { if (existsSync(${JSON.stringify(stop)}) || Date.now() - from > 90000) { note('end'); process.exit(0); } }, 50);`);
     // As pnpm.cmd does: on Windows cmd.exe dies with turn.mjs, and what it started does not.
     const pnpm = path.join(q.dir, 'pnpm.cmd');
-    writeFileSync(pnpm, `@"${process.execPath}" "${q.job}" a 5000\r\n`);
-    const first = q.turn(WIN ? ['--', pnpm, 'test'] : q.node('a', '5000'));
+    writeFileSync(pnpm, `@"${process.execPath}" "${job}"\r\n`);
+    const first = q.turn(WIN ? ['--', pnpm, 'test'] : ['--', process.execPath, job]);
     await q.until(() => q.read().length === 1, 'the first run');
     await sleep(300);
     first.child.kill('SIGKILL');
-    const second = await q.turn(q.node('b', '10')).done;
-    assert.equal(second.code, 0);
-    assert.match(second.err, /was cut off, but its command still works/);
+    const second = q.turn(q.node('b', '10'));
+    await q.until(() => /was cut off, but its command still works/.test(second.err), 'the second sees what is left', 60_000);
+    await sleep(500);
+    assert.deepEqual(q.read(), ['start a']);
+    writeFileSync(stop, '');
+    assert.equal((await second.done).code, 0);
     assert.deepEqual(q.read(), ['start a', 'end a', 'start b', 'end b']);
   });
 

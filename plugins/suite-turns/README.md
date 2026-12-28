@@ -54,7 +54,7 @@ What it does not do: several slots at once, budgets of memory or CPU, priorities
 
 **Short runs are not worth a turn.** Two Vitest runs of 22 files together took 24.3 s, and one alone 22.7 s (one sample).
 
-**Tests.** 81 `node:test` tests for the queue and 69 for the hook, green on Windows 11 and on Linux (Ubuntu in WSL2). Those of the queue also pass through the bridge between the two.
+**Tests.** 82 `node:test` tests for the queue and 69 for the hook, green on Windows 11, on Linux (Ubuntu in WSL2) and in CI on Windows, Ubuntu and macOS with Node 20 and 24. Those of the queue also pass through the bridge between the two.
 
 ## Usage
 
@@ -132,7 +132,8 @@ We read their documentation and parts of their code; we did not run a benchmark 
 - [x] Claude Code: a live session with only this plugin, whose hook stopped `npm test` and whose agent then ran it in its turn, and `claude plugin eval` (see Measured results)
 - [x] The snippets of `setup.md` for Codex, opencode and a git hook, with simulated calls
 - [ ] Live sessions of Codex, opencode and other agents: not yet
-- [ ] macOS: the code is there (a locked file and a socket), nobody has run it yet
+- [x] macOS: only the tests, in CI
+- [ ] macOS: a live session with an agent: not yet
 - [ ] Inside Claude Code's own Linux sandbox: not yet. The queue worked in a `bwrap` sandbox without network
 
 ## Privacy and network
